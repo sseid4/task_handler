@@ -15,7 +15,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const TaskHandlerPage(),
+      home: const TaskListScreen(),
     );
   }
 }
@@ -27,36 +27,50 @@ class Task {
   Task({required this.name, this.isCompleted = false});
 }
 
-class TaskHandlerPage extends StatefulWidget {
-  const TaskHandlerPage({super.key});
+/// TaskListScreen is a StatefulWidget that represents the main screen of the app
+class TaskListScreen extends StatefulWidget {
+  const TaskListScreen({super.key});
 
   @override
-  State<TaskHandlerPage> createState() => _TaskHandlerPageState();
+  State<TaskListScreen> createState() => _TaskListScreenState();
 }
 
-class _TaskHandlerPageState extends State<TaskHandlerPage> {
+class _TaskListScreenState extends State<TaskListScreen> {
   final TextEditingController _taskController = TextEditingController();
+
+  // List of tasks - each task is an object with name and completion status
   final List<Task> _tasks = [];
 
-  void _addTask() {
-    if (_taskController.text.trim().isNotEmpty) {
+  /// Method for adding a new task to the list
+  void addTask(String taskName) {
+    if (taskName.trim().isNotEmpty) {
       setState(() {
-        _tasks.add(Task(name: _taskController.text.trim()));
-        _taskController.clear();
+        _tasks.add(Task(name: taskName.trim()));
       });
     }
   }
 
-  void _toggleTaskCompletion(int index) {
-    setState(() {
-      _tasks[index].isCompleted = !_tasks[index].isCompleted;
-    });
+  /// Method for completing/uncompleting a task
+  void completeTask(int index) {
+    if (index >= 0 && index < _tasks.length) {
+      setState(() {
+        _tasks[index].isCompleted = !_tasks[index].isCompleted;
+      });
+    }
   }
 
-  void _deleteTask(int index) {
-    setState(() {
-      _tasks.removeAt(index);
-    });
+  /// Method for removing a task from the list
+  void removeTask(int index) {
+    if (index >= 0 && index < _tasks.length) {
+      setState(() {
+        _tasks.removeAt(index);
+      });
+    }
+  }
+
+  void _handleAddTask() {
+    addTask(_taskController.text);
+    _taskController.clear();
   }
 
   @override
@@ -90,12 +104,12 @@ class _TaskHandlerPageState extends State<TaskHandlerPage> {
                         vertical: 12.0,
                       ),
                     ),
-                    onSubmitted: (_) => _addTask(),
+                    onSubmitted: (_) => _handleAddTask(),
                   ),
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton(
-                  onPressed: _addTask,
+                  onPressed: _handleAddTask,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24.0,
@@ -127,7 +141,7 @@ class _TaskHandlerPageState extends State<TaskHandlerPage> {
                             leading: Checkbox(
                               value: task.isCompleted,
                               onChanged: (bool? value) {
-                                _toggleTaskCompletion(index);
+                                completeTask(index);
                               },
                             ),
                             title: Text(
@@ -143,7 +157,7 @@ class _TaskHandlerPageState extends State<TaskHandlerPage> {
                             ),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () => _deleteTask(index),
+                              onPressed: () => removeTask(index),
                               tooltip: 'Delete',
                             ),
                           ),
