@@ -24,7 +24,6 @@ class _MyAppState extends State<MyApp> {
     _loadThemePreference();
   }
 
-  /// Load theme preference from local storage
   Future<void> _loadThemePreference() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -32,13 +31,11 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  /// Save theme preference to local storage
   Future<void> _saveThemePreference() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_themeKey, _isDarkMode);
   }
 
-  /// Toggle between light and dark theme
   void toggleTheme() {
     setState(() {
       _isDarkMode = !_isDarkMode;
@@ -91,7 +88,7 @@ class Task {
   }
 }
 
-/// TaskListScreen is a StatefulWidget that represents the main screen of the app
+
 class TaskListScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;
   final bool isDarkMode;
@@ -109,10 +106,9 @@ class TaskListScreen extends StatefulWidget {
 class _TaskListScreenState extends State<TaskListScreen> {
   final TextEditingController _taskController = TextEditingController();
 
-  // List of tasks - each task is an object with name and completion status
   final List<Task> _tasks = [];
 
-  // Key for SharedPreferences
+
   static const String _tasksKey = 'tasks';
 
   @override
@@ -121,7 +117,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
     _loadTasks();
   }
 
-  /// Load tasks from local storage
   Future<void> _loadTasks() async {
     final prefs = await SharedPreferences.getInstance();
     final String? tasksJson = prefs.getString(_tasksKey);
@@ -135,7 +130,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
   }
 
-  /// Save tasks to local storage
+
   Future<void> _saveTasks() async {
     final prefs = await SharedPreferences.getInstance();
     final String encodedData = json.encode(
@@ -192,7 +187,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
         title: const Text('Task Handler'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
-          // Theme toggle button
+
           IconButton(
             icon: Icon(widget.isDarkMode ? Icons.light_mode : Icons.dark_mode),
             onPressed: widget.onToggleTheme,
@@ -238,7 +233,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Task list
+
             Expanded(
               child: _tasks.isEmpty
                   ? Center(
